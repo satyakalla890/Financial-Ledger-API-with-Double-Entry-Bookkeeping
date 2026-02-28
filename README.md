@@ -32,63 +32,51 @@ The project includes a robust testing suite powered by JUnit 5, Mockito, and an 
 Ensure `docker-compose up --build` is actively running. We have provided `postman_collection.json` which you can directly import into Postman. Alternatively, execute these commands sequentially in your terminal to test the complete lifecycle:
 
 **1. Create Source Account**
-```bash
-curl.exe -X POST http://localhost:8080/accounts \
--H "Content-Type: application/json" \
--d "{\"userId\": \"user-A\", \"type\": \"CHECKING\", \"currency\": \"USD\"}"
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/accounts -Method POST -ContentType "application/json" -Body '{"userId": "user-A", "type": "CHECKING", "currency": "USD"}'
 ```
 *(Note the returned ID, usually `1`)*
 
 **2. Create Destination Account**
-```bash
-curl.exe -X POST http://localhost:8080/accounts \
--H "Content-Type: application/json" \
--d "{\"userId\": \"user-B\", \"type\": \"SAVINGS\", \"currency\": \"USD\"}"
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/accounts -Method POST -ContentType "application/json" -Body '{"userId": "user-B", "type": "SAVINGS", "currency": "USD"}'
 ```
 *(Note the returned ID, usually `2`)*
 
 **3. Simulate a Deposit (Fund the Source Account)**
-```bash
-curl.exe -X POST http://localhost:8080/deposits \
--H "Content-Type: application/json" \
--d "{\"accountId\": 1, \"amount\": 1000.00, \"description\": \"Initial Salary Deposit\"}"
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/deposits -Method POST -ContentType "application/json" -Body '{"accountId": 1, "amount": 1000.00, "description": "Initial Salary Deposit"}'
 ```
 
 **4. Execute a Transfer (Double-Entry Bookkeeping Trigger)**
-```bash
-curl.exe -X POST http://localhost:8080/transfers \
--H "Content-Type: application/json" \
--d "{\"sourceAccountId\": 1, \"destinationAccountId\": 2, \"amount\": 250.00, \"description\": \"Rent Payment\"}"
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/transfers -Method POST -ContentType "application/json" -Body '{"sourceAccountId": 1, "destinationAccountId": 2, "amount": 250.00, "description": "Rent Payment"}'
 ```
 
 **5. Verify Account Balances (Calculated from Ledger)**
 *Check Source Account (Should be $750.00)*
-```bash
-curl.exe -X GET http://localhost:8080/accounts/1
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/accounts/1
 ```
 *Check Destination Account (Should be $250.00)*
-```bash
-curl.exe -X GET http://localhost:8080/accounts/2
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/accounts/2
 ```
 
 **6. View Immutable Ledger History**
 *See the chronological debits and credits for Account 1:*
-```bash
-curl.exe -X GET http://localhost:8080/accounts/1/ledger
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/accounts/1/ledger
 ```
 
 **7. Simulate a Withdrawal**
-```bash
-curl.exe -X POST http://localhost:8080/withdrawals \
--H "Content-Type: application/json" \
--d "{\"accountId\": 2, \"amount\": 50.00, \"description\": \"ATM Withdrawal\"}"
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/withdrawals -Method POST -ContentType "application/json" -Body '{"accountId": 2, "amount": 50.00, "description": "ATM Withdrawal"}'
 ```
 
 **8. Test Negative Balance Prevention (Should Fail with HTTP 422)**
-```bash
-curl.exe -X POST http://localhost:8080/transfers \
--H "Content-Type: application/json" \
--d "{\"sourceAccountId\": 1, \"destinationAccountId\": 2, \"amount\": 9999.00, \"description\": \"Attempted Overdraft\"}"
+```powershell
+Invoke-RestMethod -Uri http://localhost:8080/transfers -Method POST -ContentType "application/json" -Body '{"sourceAccountId": 1, "destinationAccountId": 2, "amount": 9999.00, "description": "Attempted Overdraft"}'
 ```
 
 ## Design Decisions
