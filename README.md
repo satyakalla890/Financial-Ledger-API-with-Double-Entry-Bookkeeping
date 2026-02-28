@@ -18,7 +18,78 @@ A robust financial ledger API implementing the principles of double-entry bookke
 4. PostgreSQL will be accessible on `localhost:5432`.
 
 ### Testing the Application
-We have provided a Postman collection `postman_collection.json`. You can import this file into Postman or any compatible API client and test all the available endpoints. The endpoints include Account Creation, Info, Ledger History, Transfers, Deposits, and Withdrawals.
+
+To rigorously evaluate the system according to the project requirements, follow this two-part testing strategy:
+
+#### Part 1: Running Automated Tests (Data Integrity & Concurrency)
+The project includes a robust testing suite powered by JUnit 5, Mockito, and an H2 in-memory database to verify ACID properties without touching a live database.
+1. **Via IDE (Recommended):** Open the project in IntelliJ IDEA, Eclipse, or VSCode. Navigate to `src/test/java/...` and execute the tests (`TransactionServiceTest` and `TransactionConcurrencyIntegrationTest`).
+2. **Key Tests Included:**
+   - **Unit Tests:** Validates that attempting to transfer more money than available properly throws an `InsufficientFundsException` and aborts all ledger entries.
+   - **Concurrency Tests:** Simulates 20 distinct threads attempting to simultaneously withdraw from a single account concurrently, mathematically proving the system prevents race conditions safely via Pessimistic Write Locks.
+
+#### Part 2: Manual API End-to-End Testing (cURL / Postman)
+Ensure `docker-compose up --build` is actively running. We have provided `postman_collection.json` which you can directly import into Postman. Alternatively, execute these commands sequentially in your terminal to test the complete lifecycle:
+
+**1. Create Source Account**
+```bash
+curl -X POST http://localhost:8080/accounts \
+-H "Content-Type: application/json" \
+-d '{"userId": "user-A", "type": "CHECKING", "currency": "USD"}'
+```
+*(Note the returned ID, usually `1`)*
+
+**2. Create Destination Account**
+```bash
+curl -X POST http://localhost:8080/accounts \
+-H "Content-Type: application/json" \
+-d '{"userId": "user-B", "type": "SAVINGS", "currency": "USD"}'
+```
+*(Note the returned ID, usually `2`)*
+
+**3. Simulate a Deposit (Fund the Source Account)**
+```bash
+curl -X POST http://localhost:8080/deposits \
+-H "Content-Type: application/json" \
+-d '{"accountId": 1, "amount": 1000.00, "description": "Initial Salary Deposit"}'
+```
+
+**4. Execute a Transfer (Double-Entry Bookkeeping Trigger)**
+```bash
+curl -X POST http://localhost:8080/transfers \
+-H "Content-Type: application/json" \
+-d '{"sourceAccountId": 1, "destinationAccountId": 2, "amount": 250.00, "description": "Rent Payment"}'
+```
+
+**5. Verify Account Balances (Calculated from Ledger)**
+*Check Source Account (Should be $750.00)*
+```bash
+curl -X GET http://localhost:8080/accounts/1
+```
+*Check Destination Account (Should be $250.00)*
+```bash
+curl -X GET http://localhost:8080/accounts/2
+```
+
+**6. View Immutable Ledger History**
+*See the chronological debits and credits for Account 1:*
+```bash
+curl -X GET http://localhost:8080/accounts/1/ledger
+```
+
+**7. Simulate a Withdrawal**
+```bash
+curl -X POST http://localhost:8080/withdrawals \
+-H "Content-Type: application/json" \
+-d '{"accountId": 2, "amount": 50.00, "description": "ATM Withdrawal"}'
+```
+
+**8. Test Negative Balance Prevention (Should Fail with HTTP 422)**
+```bash
+curl -X POST http://localhost:8080/transfers \
+-H "Content-Type: application/json" \
+-d '{"sourceAccountId": 1, "destinationAccountId": 2, "amount": 9999.00, "description": "Attempted Overdraft"}'
+```
 
 ## Design Decisions
 
