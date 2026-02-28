@@ -33,62 +33,62 @@ Ensure `docker-compose up --build` is actively running. We have provided `postma
 
 **1. Create Source Account**
 ```bash
-curl -X POST http://localhost:8080/accounts \
+curl.exe -X POST http://localhost:8080/accounts \
 -H "Content-Type: application/json" \
--d '{"userId": "user-A", "type": "CHECKING", "currency": "USD"}'
+-d "{\"userId\": \"user-A\", \"type\": \"CHECKING\", \"currency\": \"USD\"}"
 ```
 *(Note the returned ID, usually `1`)*
 
 **2. Create Destination Account**
 ```bash
-curl -X POST http://localhost:8080/accounts \
+curl.exe -X POST http://localhost:8080/accounts \
 -H "Content-Type: application/json" \
--d '{"userId": "user-B", "type": "SAVINGS", "currency": "USD"}'
+-d "{\"userId\": \"user-B\", \"type\": \"SAVINGS\", \"currency\": \"USD\"}"
 ```
 *(Note the returned ID, usually `2`)*
 
 **3. Simulate a Deposit (Fund the Source Account)**
 ```bash
-curl -X POST http://localhost:8080/deposits \
+curl.exe -X POST http://localhost:8080/deposits \
 -H "Content-Type: application/json" \
--d '{"accountId": 1, "amount": 1000.00, "description": "Initial Salary Deposit"}'
+-d "{\"accountId\": 1, \"amount\": 1000.00, \"description\": \"Initial Salary Deposit\"}"
 ```
 
 **4. Execute a Transfer (Double-Entry Bookkeeping Trigger)**
 ```bash
-curl -X POST http://localhost:8080/transfers \
+curl.exe -X POST http://localhost:8080/transfers \
 -H "Content-Type: application/json" \
--d '{"sourceAccountId": 1, "destinationAccountId": 2, "amount": 250.00, "description": "Rent Payment"}'
+-d "{\"sourceAccountId\": 1, \"destinationAccountId\": 2, \"amount\": 250.00, \"description\": \"Rent Payment\"}"
 ```
 
 **5. Verify Account Balances (Calculated from Ledger)**
 *Check Source Account (Should be $750.00)*
 ```bash
-curl -X GET http://localhost:8080/accounts/1
+curl.exe -X GET http://localhost:8080/accounts/1
 ```
 *Check Destination Account (Should be $250.00)*
 ```bash
-curl -X GET http://localhost:8080/accounts/2
+curl.exe -X GET http://localhost:8080/accounts/2
 ```
 
 **6. View Immutable Ledger History**
 *See the chronological debits and credits for Account 1:*
 ```bash
-curl -X GET http://localhost:8080/accounts/1/ledger
+curl.exe -X GET http://localhost:8080/accounts/1/ledger
 ```
 
 **7. Simulate a Withdrawal**
 ```bash
-curl -X POST http://localhost:8080/withdrawals \
+curl.exe -X POST http://localhost:8080/withdrawals \
 -H "Content-Type: application/json" \
--d '{"accountId": 2, "amount": 50.00, "description": "ATM Withdrawal"}'
+-d "{\"accountId\": 2, \"amount\": 50.00, \"description\": \"ATM Withdrawal\"}"
 ```
 
 **8. Test Negative Balance Prevention (Should Fail with HTTP 422)**
 ```bash
-curl -X POST http://localhost:8080/transfers \
+curl.exe -X POST http://localhost:8080/transfers \
 -H "Content-Type: application/json" \
--d '{"sourceAccountId": 1, "destinationAccountId": 2, "amount": 9999.00, "description": "Attempted Overdraft"}'
+-d "{\"sourceAccountId\": 1, \"destinationAccountId\": 2, \"amount\": 9999.00, \"description\": \"Attempted Overdraft\"}"
 ```
 
 ## Design Decisions
