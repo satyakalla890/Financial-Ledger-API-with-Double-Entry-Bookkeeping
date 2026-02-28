@@ -39,11 +39,3 @@ public class Account {
         createdAt = LocalDateTime.now();
     }
 }
-
-enum AccountType {
-    CHECKING, SAVINGS
-}
-
-enum AccountStatus {
-    ACTIVE, FROZEN, CLOSED
-}

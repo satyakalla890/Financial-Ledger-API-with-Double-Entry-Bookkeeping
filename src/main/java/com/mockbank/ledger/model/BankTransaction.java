@@ -49,11 +49,3 @@ public class BankTransaction {
         createdAt = LocalDateTime.now();
     }
 }
-
-enum TransactionType {
-    TRANSFER, DEPOSIT, WITHDRAWAL
-}
-
-enum TransactionStatus {
-    PENDING, COMPLETED, FAILED
-}

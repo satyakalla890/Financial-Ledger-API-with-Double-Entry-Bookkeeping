@@ -14,6 +14,6 @@ public interface LedgerEntryRepository extends JpaRepository<LedgerEntry, Long> 
 
     List<LedgerEntry> findByAccountIdOrderByCreatedAtAsc(Long accountId);
 
-    @Query("SELECT COALESCE(SUM(CASE WHEN e.entryType = 'CREDIT' THEN e.amount ELSE -e.amount END), 0) FROM LedgerEntry e WHERE e.account.id = :accountId")
+    @Query("SELECT COALESCE(SUM(CASE WHEN e.entryType = com.mockbank.ledger.model.EntryType.CREDIT THEN e.amount ELSE (-1 * e.amount) END), 0) FROM LedgerEntry e WHERE e.account.id = :accountId")
     BigDecimal calculateBalanceByAccountId(@Param("accountId") Long accountId);
 }

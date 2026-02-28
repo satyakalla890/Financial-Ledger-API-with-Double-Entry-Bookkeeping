@@ -41,7 +41,3 @@ public class LedgerEntry {
         createdAt = LocalDateTime.now();
     }
 }
-
-enum EntryType {
-    DEBIT, CREDIT
-}

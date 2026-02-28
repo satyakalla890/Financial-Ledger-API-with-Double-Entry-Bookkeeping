@@ -49,7 +49,7 @@ public class AccountService {
     }
 
     public List<LedgerEntryResponse> getAccountLedger(Long accountId) {
-        Account account = accountRepository.findById(accountId)
+        accountRepository.findById(accountId)
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found with ID: " + accountId));
 
         return ledgerEntryRepository.findByAccountIdOrderByCreatedAtAsc(accountId).stream()
